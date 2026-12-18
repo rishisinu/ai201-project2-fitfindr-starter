@@ -54,10 +54,10 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str]:
 
     session = run_agent(user_query, wardrobe)
 
-    if session["error"]:
+    item = session["selected_item"]
+    if session["error"] and not item:
         return session["error"], "", ""
 
-    item = session["selected_item"]
     listing_text = (
         f"Title: {item['title']}\n"
         f"Brand: {item.get('brand') or 'Unknown'}\n"
@@ -70,8 +70,10 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str]:
         f"Platform: {item['platform']}\n"
         f"Description: {item['description']}"
     )
+    if session["error"]:  # partial result: found an item but didn't finish
+        listing_text += f"\n\n⚠️ {session['error']}"
 
-    return listing_text, session["outfit_suggestion"], session["fit_card"]
+    return listing_text, session["outfit_suggestion"] or "", session["fit_card"] or ""
 
 
 # ── interface ─────────────────────────────────────────────────────────────────
